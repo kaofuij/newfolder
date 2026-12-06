@@ -1,0 +1,16 @@
+Build date: 2026-12-05 (Asia/Bangkok)
+Target: esp32dev, classic ESP32-WROOM-32, 4 MB flash
+PlatformIO platform: espressif32 6.10.0
+Arduino core: 2.0.17
+Result: SUCCESS
+RAM: 23008 / 327680 bytes
+Application flash: 292629 / 1310720 bytes
+Outputs: .pio/build/esp32dev/firmware.bin, bootloader.bin, partitions.bin
+Upload using PlatformIO Upload or Arduino IDE as explained in README.md.
+firmware.bin is the application image; use the build system to upload all required images.
+Host C++ test: PASS
+Coverage: 64 occupancy patterns, full-entry denial, exit priority,
+hold timeout, continuous request, short glitch, millis rollover.
+Hardware test: NOT PERFORMED.
+Core 3.x compatibility branch: provided, not compiled in this build.
+

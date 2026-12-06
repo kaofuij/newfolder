@@ -1,0 +1,42 @@
+# Reference board only: compare clock, reset, GPIO headers and bank voltages.
+set_global_assignment -name FAMILY "Cyclone IV E"
+set_global_assignment -name DEVICE EP4CE6E22C8
+set_global_assignment -name TOP_LEVEL_ENTITY parking_top
+set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files
+set_global_assignment -name RESERVE_ALL_UNUSED_PINS "AS INPUT TRI-STATED"
+set_global_assignment -name SDC_FILE parking.sdc
+set_global_assignment -name VERILOG_FILE parking.v
+set_global_assignment -name VERILOG_FILE oled.v
+set_global_assignment -name VERILOG_FILE bdf_symbols/sensor_filter.v
+set_global_assignment -name VERILOG_FILE bdf_symbols/space_count.v
+set_global_assignment -name VERILOG_FILE bdf_symbols/gate_control.v
+set_global_assignment -name VERILOG_FILE bdf_symbols/servo_driver.v
+set_location_assignment PIN_24 -to clk
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to clk
+set_location_assignment PIN_88 -to reset_n
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to reset_n
+set_location_assignment PIN_38 -to slot_sensor[0]
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to slot_sensor[0]
+set_location_assignment PIN_39 -to slot_sensor[1]
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to slot_sensor[1]
+set_location_assignment PIN_42 -to slot_sensor[2]
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to slot_sensor[2]
+set_location_assignment PIN_43 -to slot_sensor[3]
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to slot_sensor[3]
+set_location_assignment PIN_44 -to slot_sensor[4]
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to slot_sensor[4]
+set_location_assignment PIN_46 -to slot_sensor[5]
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to slot_sensor[5]
+set_location_assignment PIN_49 -to entry_sensor
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to entry_sensor
+set_location_assignment PIN_50 -to exit_sensor
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to exit_sensor
+set_location_assignment PIN_51 -to servo_pwm
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to servo_pwm
+set_location_assignment PIN_52 -to oled_scl
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to oled_scl
+set_location_assignment PIN_53 -to oled_sda
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to oled_sda
+
+set_global_assignment -name LAST_QUARTUS_VERSION "13.0 SP1"
+set_global_assignment -name RESERVE_ALL_UNUSED_PINS_NO_OUTPUT_GND "AS INPUT TRI-STATED"

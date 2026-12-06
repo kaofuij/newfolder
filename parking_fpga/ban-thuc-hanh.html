@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bàn thực hành • Bãi đỗ xe FPGA</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f3e9;color:#213d38;font:16px/1.55 "DM Sans","Segoe UI",sans-serif}main{max-width:1120px;margin:auto;padding:26px clamp(14px,4vw,50px) 50px}header{border-bottom:2px solid #25463e;padding-bottom:18px}h1,h2,h3,p{margin:0}h1{font: bold clamp(32px,5vw,55px)/1.2 Georgia,serif;letter-spacing:-1px}h2{font:bold 26px Georgia,serif;margin-bottom:10px}h3{font-size:17px;margin:14px 0 5px}small,.mono,code,svg text{font-family:"IBM Plex Mono",Consolas,monospace}.meta{color:#466559;letter-spacing:.08em;font-size:13px}nav,.tools{display:flex;gap:8px;flex-wrap:wrap}nav{margin:18px 0}button{cursor:pointer;border:1.5px solid #496059;border-radius:6px;background:#fffdf4;color:inherit;padding:9px 14px;font:inherit;font-weight:600}button:hover{background:#e5edde}button:focus-visible{outline:3px solid #b95922;outline-offset:2px}button[aria-pressed=true],nav button.current{background:#195d4f;color:white}.sheet{border:1.5px solid #58675a;border-radius:8px 12px 7px 5px;padding:clamp(14px,3vw,28px);background-color:#fffcf1;background-image:radial-gradient(#c5cebf 1px,transparent 1px);background-size:18px 18px;box-shadow:3px 4px #dddccc}.sub{margin-bottom:16px;color:#445851}.lot{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(230px,1fr);gap:22px}.spaces{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.spaces button{min-height:72px;text-align:left;border:2px dashed #657369;border-radius:4px 7px}.spaces span{display:block;font:13px Consolas,monospace}.spaces b{font-weight:600}.module{background:#f6f2e5;border:1px solid #7b8471;border-radius:5px;padding:15px}.oled{color:#96ffdb;background:#123d34;font:bold 27px/1.6 Consolas,monospace;letter-spacing:3px;text-align:center;border:5px solid #344940;border-radius:5px}.readout{margin-top:12px;background:#eef0dc;padding:8px 12px;border-left:4px solid #47705b;font-family:Consolas,monospace}.caption{font-size:14px;color:#41594e}.arm{transform-origin:52px 85px;transition:transform .45s ease}.open{transform:rotate(-65deg)}.panel[hidden]{display:none}.scroll{overflow-x:auto}.diagram{display:block;width:100%;min-width:660px;height:auto}.diagram text{font-size:15px;fill:#254237}.diagram .label{font:italic bold 19px Georgia,serif}.wire{fill:none;stroke:#276657;stroke-width:2.3}.board{fill:#eff2df;stroke:#375b4a;stroke-width:2.3;stroke-linejoin:round}.chip{fill:#fff8df;stroke:#4d6052;stroke-width:1.5}li{margin:.5em 0}code{background:#eeefe1;padding:1px 4px}table{border-collapse:collapse;width:100%;background:#fffdf6}td,th{text-align:left;border-bottom:1px solid #d4d8c8;padding:7px}th{color:#265b4b}.guide{margin-top:20px}.note{font-size:14px;margin-top:14px}.tools{margin:12px 0}.gatepic{width:100%;height:155px;display:block}.demo{background:#f5e3bc}@media(max-width:680px){.lot{grid-template-columns:1fr}.sheet{padding:14px}nav button{flex:1;padding:7px;font-size:14px}.spaces button{padding:8px}.module{padding:10px}}
+</style>
+<main><header><small class="meta">SỔ TAY THỰC HÀNH &nbsp; / &nbsp; CYCLONE IV</small><h1>Mạch bãi đỗ xe</h1><p>6 vị trí đỗ · 2 cảm biến cổng · 1 barie chung</p></header>
+<nav aria-label="Chọn bản vẽ"><button data-page="lab" class="current">Mạch đang chạy</button><button data-page="bdf">Vẽ trên Quartus</button><button data-page="bread">Nối linh kiện</button><a href="mo-hinh-3d.html" style="align-self:center;padding:7px">X??ng l?p 3D v? BDF nhi?u kh?i ?</a></nav>
+<section class="sheet panel" id="lab"><h2>Bàn thử cảm biến</h2><p class="sub">Bấm một ô để đặt hoặc lấy xe. Bật cảm biến cổng để cho xe đến, bấm lần nữa khi xe đã đi qua.</p>
+<div class="lot"><div><div class="spaces" id="spaces"></div><h3>Cảm biến hai phía barie</h3><div class="tools"><button id="entry" aria-pressed="false">Lối vào</button><button id="exit" aria-pressed="false">Lối ra</button></div><div class="readout" id="raw"></div></div>
+<div class="module"><div class="oled" id="oled">FREE: 6</div><svg class="gatepic" viewBox="0 -79 280 189" aria-label="Hình barie"><path d="M15 100 Q140 97 265 100" stroke="#9a9c84" fill="none"/><path d="M42 98 L42 77 Q52 67 61 77 L62 98Z" fill="#37594c"/><g class="arm" id="arm"><path d="M52 85h169" stroke="#614d38" stroke-width="10"/><path d="M52 85h169" stroke="#e3b564" stroke-width="7" stroke-dasharray="17 7"/></g><circle cx="52" cy="85" r="5" fill="#fffcf1"/></svg><b id="gate">Barie đóng</b><div class="caption" id="reason"></div><div class="mono" id="pulse"></div></div></div>
+<div class="tools"><button class="demo" id="demo">▶ Chạy demo</button><button id="clear">Làm lại từ bãi trống</button></div><p id="scene" aria-live="polite"></p><p class="note">Mô hình hành vi theo parking.v. Đồng hồ, xung PWM và quá trình truyền từng bit I²C được biểu diễn bằng giá trị đọc được. Số chỗ trống chỉ thay đổi theo 6 cảm biến tại vị trí đỗ.</p></section>
+<section class="sheet panel" id="bdf" hidden><h2>Bản vẽ để chép vào Quartus</h2><p class="sub">Vẽ một symbol parking_top ở giữa. Mỗi nhãn ngoài khối là một chân trên bản vẽ BDF. Nét đậm là bus 6 bit.</p><div class="scroll"><svg class="diagram" viewBox="0 0 900 305" role="img" aria-label="Sơ đồ nối cổng BDF"><path class="board" d="M315 32L596 29 599 269 312 272Z"/><text class="label" x="345" y="60">parking_top</text>
+<text x="15" y="88">clk</text><path class="wire"  d="M18 94H315"/><text x="324" y="99">clk</text><text x="15" y="124">reset_n</text><path class="wire"  d="M18 130H315"/><text x="324" y="135">reset_n</text><text x="15" y="160">slot_sensor[5..0]</text><path class="wire" style="stroke-width:5" d="M18 166H315"/><text x="324" y="171">slot_sensor[5..0]</text><text x="15" y="196">entry_sensor</text><path class="wire"  d="M18 202H315"/><text x="324" y="207">entry_sensor</text><text x="15" y="232">exit_sensor</text><path class="wire"  d="M18 238H315"/><text x="324" y="243">exit_sensor</text>
+<text x="582" text-anchor="end" y="115">servo_pwm</text><path class="wire" d="M596 111H871"/><text x="632" y="104">servo_pwm · output</text><text x="582" text-anchor="end" y="167">oled_scl</text><path class="wire" d="M596 163H871"/><text x="632" y="156">oled_scl · output</text><text x="582" text-anchor="end" y="219">oled_sda</text><path class="wire" d="M596 215H871"/><text x="632" y="208">oled_sda · bidir</text></svg></div>
+<h3>Bên trong symbol</h3><div class="scroll"><svg class="diagram" viewBox="0 0 900 165" role="img" aria-label="Luồng dữ liệu bên trong parking_top">
+<path class="wire" d="M18 80H55M214 80H239V43H290M239 80V127H290M448 43H613M492 43V99H383V110M448 127H613M755 43H868M755 127H868"/><circle cx="239" cy="80" r="4" fill="#276657"/><circle cx="492" cy="43" r="4" fill="#276657"/>
+<rect class="chip" x="55" y="59" width="159" height="40" rx="5"/><text x="134.5" y="84" text-anchor="middle">Đồng bộ + lọc</text><rect class="chip" x="290" y="23" width="158" height="40" rx="5"/><text x="369" y="48" text-anchor="middle">Đếm chỗ trống</text><rect class="chip" x="290" y="107" width="158" height="40" rx="5"/><text x="369" y="132" text-anchor="middle">Quyết định mở</text><rect class="chip" x="613" y="23" width="142" height="40" rx="5"/><text x="684" y="48" text-anchor="middle">oled_display</text><rect class="chip" x="613" y="107" width="142" height="40" rx="5"/><text x="684" y="132" text-anchor="middle">Tạo PWM</text>
+<text x="493" y="35">free_spaces</text><text x="470" y="117">gate_open</text><text x="775" y="34">SCL/SDA</text><text x="783" y="118">Servo</text></svg></div>
+<p class="caption">Sáu bit vị trí đi vào bộ đếm. Hai bit cổng và điều kiện còn chỗ quyết định mở barie. Các phần đồng bộ, đếm và PWM nằm trong parking.v. Symbol đã chứa cả oled_display từ oled.v.</p>
+<ol><li>Mở <code>parking.qpf</code>, mở <code>parking.v</code>. Chọn <b>File → Create/Update → Create Symbol Files for Current File</b> để tạo symbol.</li><li>Chọn <b>File → New → Block Diagram/Schematic File</b>. Lưu thành <code>parking_bdf.bdf</code> trong dự án. Nhấp đôi trang vẽ, chọn <b>Project → parking_top</b>.</li><li>Đặt 5 pin kiểu <b>input</b> bên trái, 2 <b>output</b> và 1 <b>bidir</b> bên phải theo hình. Đặt tên đúng từng pin. Dùng <b>Orthogonal Bus Tool</b> cho <code>slot_sensor[5..0]</code>, các dây 1 bit dùng <b>Orthogonal Node Tool</b>.</li><li>Thêm BDF vào project rồi chọn <b>Set as Top-Level Entity</b> cho <code>parking_bdf</code>. Giữ cả hai tệp Verilog trong project. Chạy <b>Analysis &amp; Elaboration</b> để kiểm tra các cổng trước khi gán chân vật lý trong Pin Planner.</li></ol></section>
+<section class="sheet panel" id="bread" hidden><h2>Sơ đồ nối trên bàn</h2><p class="sub">Đọc từ chân ghi trên module tới tên tín hiệu FPGA. Chốt số chân header khi đã đối chiếu đúng phiên bản board và điện áp bank.</p>
+<div class="scroll"><svg class="diagram" viewBox="0 0 900 295" role="img" aria-label="Dây tín hiệu, nguồn servo và mass chung"><path class="board" d="M315 31 L569 34 571 203 313 205Z"/><text class="label" x="355" y="61">FPGA Cyclone IV</text>
+<text x="18" y="88">DO · 6 vị trí</text><path class="wire" d="M175 83H315"/><text x="325" y="88">slot_sensor[5..0]</text><text x="18" y="128">DO · phía vào</text><path class="wire" d="M175 123H315"/><text x="325" y="128">entry_sensor</text><text x="18" y="168">DO · phía ra</text><path class="wire" d="M175 163H315"/><text x="325" y="168">exit_sensor</text>
+<text x="523" y="88">PWM</text><path class="wire" d="M569 83H687"/><text x="700" y="88">SIG • Servo</text><text x="523" y="128">SCL</text><path class="wire" d="M569 123H687"/><text x="700" y="128">SCL • OLED</text><text x="523" y="168">SDA</text><path class="wire" d="M569 163H687"/><text x="700" y="168">SDA • OLED</text>
+<path d="M19 232H682" stroke="#a64927" stroke-width="3"/><text x="19" y="224">+5 V nguồn servo riêng</text><text x="700" y="237">V+ • Servo 5 V</text>
+<path d="M19 275H682" stroke="#49515b" stroke-width="3" stroke-dasharray="8 3"/><text x="19" y="268">GND nguồn servo + FPGA + 8 cảm biến + OLED</text><text x="700" y="280">GND • Servo</text></svg></div>
+<table><thead><tr><th>Từ linh kiện</th><th>Nối đến</th></tr></thead><tbody>
+<tr><td>DO cảm biến ô 1</td><td><code>slot_sensor[0]</code></td></tr><tr><td>DO cảm biến ô 2</td><td><code>slot_sensor[1]</code></td></tr><tr><td>DO cảm biến ô 3</td><td><code>slot_sensor[2]</code></td></tr><tr><td>DO cảm biến ô 4</td><td><code>slot_sensor[3]</code></td></tr><tr><td>DO cảm biến ô 5</td><td><code>slot_sensor[4]</code></td></tr><tr><td>DO cảm biến ô 6</td><td><code>slot_sensor[5]</code></td></tr>
+<tr><td>DO hai cảm biến cổng</td><td>Phía vào → entry_sensor, phía ra → exit_sensor</td></tr><tr><td>Servo SIG / V+ / GND</td><td>servo_pwm / nguồn riêng theo servo / mass chung</td></tr><tr><td>OLED SCL / SDA</td><td>oled_scl / oled_sda. Kéo lên 3,3 V nếu bank dùng 3,3 V. Kiểm tra điện trở sẵn trên module.</td></tr><tr><td>VCC của OLED và cảm biến</td><td>Dùng nguồn 3,3 V nếu module hỗ trợ. Với module cấp 5 V, kiểm tra mức DO, SDA và SCL, chuyển mức về điện áp bank khi cần.</td></tr><tr><td>Clock và reset</td><td>clk ← dao động 50 MHz trên board, reset_n ← nút reset mức thấp. Xác nhận theo sơ đồ board.</td></tr></tbody></table>
+<p class="note">Trên breadboard, dành riêng thanh dương cho từng mức nguồn, nối chung thanh GND. Kiểm tra chỗ ngắt giữa thanh nguồn trước khi cắm dây. OLED dự kiến là SSD1306 I²C 128×64, địa chỉ 0x3C.</p></section></main>
+<script>
+const byId=id=>document.getElementById(id);
+document.querySelectorAll('nav button').forEach(button=>button.onclick=()=>{
+ document.querySelectorAll('.panel').forEach(panel=>panel.hidden=panel.id!==button.dataset.page);
+ document.querySelectorAll('nav button').forEach(tab=>tab.classList.toggle('current',tab===button));
+});
+const slots=Array(6).fill(false);
+let entry=false,exit=false,gate=false,deadline=0,timers=[];
+const pads=slots.map((_,i)=>{
+ const btn=document.createElement('button');byId('spaces').append(btn);
+ btn.onclick=()=>{stopDemo();slots[i]=!slots[i];refresh()};return btn;
+});
+function stopDemo(){timers.forEach(clearTimeout);timers=[];byId('scene').textContent=''}
+function clearLab(){slots.fill(false);entry=false;exit=false;gate=false;deadline=0;refresh()}
+function refresh(){
+ const free=slots.filter(occupied=>!occupied).length;
+ const now=performance.now(), request=exit||(entry&&free>0);
+ if(request){gate=true;deadline=now+3000}
+ else if(now>=deadline){gate=false}
+ pads.forEach((btn,i)=>{
+  if(btn.dataset.state===String(slots[i]))return;
+  btn.dataset.state=slots[i];btn.setAttribute('aria-pressed',slots[i]);
+  btn.innerHTML='<span>Ô 0'+(i+1)+'</span><b>'+(slots[i]?'Có xe':'Trống')+'</b>';
+ });
+ byId('entry').setAttribute('aria-pressed',entry);byId('exit').setAttribute('aria-pressed',exit);
+ byId('raw').textContent='DO [5..0] = '+slots.slice().reverse().map(b=>Number(!b)).join('')+'   ·   Vào '+Number(!entry)+' / Ra '+Number(!exit)+'   ·   0 = có xe';
+ byId('arm').classList.toggle('open',gate);byId('oled').textContent='FREE: '+free;
+ byId('gate').textContent=gate?'Barie mở':'Barie đóng';
+ byId('pulse').textContent='PWM '+(gate?'2':'1')+' ms / 20 ms';
+ byId('reason').textContent=request?(exit?'Cho xe ra':'Cho xe vào vì còn chỗ'):gate?'Đóng sau '+(Math.max(0,deadline-now)/1000).toFixed(1)+' s':entry?'Bãi đầy, chặn lối vào':'Chờ xe đến cổng';
+}
+byId('entry').onclick=()=>{stopDemo();entry=!entry;refresh()};
+byId('exit').onclick=()=>{stopDemo();exit=!exit;refresh()};
+byId('clear').onclick=()=>{stopDemo();clearLab()};
+byId('demo').onclick=()=>{
+ stopDemo();clearLab();
+ function step(ms,label,act){timers.push(setTimeout(()=>{act();refresh();byId('scene').textContent=label},ms))}
+ step(0,'Xe đến lối vào khi còn một chỗ.',()=>{slots.fill(true);slots[5]=false;entry=true});
+ step(1800,'Xe qua cổng và đỗ vào ô 6. Barie bắt đầu đếm 3 giây.',()=>{entry=false;slots[5]=true});
+ step(5400,'Một xe khác đến. Bãi đầy nên cổng vẫn đóng.',()=>{entry=true});
+ step(7600,'Xe phía trong xin ra. Barie mở dù bãi đang đầy.',()=>{entry=false;exit=true});
+ step(9600,'Xe rời ô 6 và qua cổng. OLED báo còn một chỗ.',()=>{exit=false;slots[5]=false});
+ step(13000,'Kết thúc lượt demo. Bạn có thể thử từng cảm biến.',()=>{});
+};
+refresh();setInterval(refresh,50);
+</script></html>
